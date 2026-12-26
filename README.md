@@ -85,7 +85,7 @@ Antes de publicar un cambio, un solo comando pasa estilo, tipos, pruebas y cober
 
 ## Licencia
 
-[MIT](LICENSE) para el código. Los datos son de una [competición de Kaggle](https://www.kaggle.com/competitions/streaming-subscription-churn-model) y siguen sus condiciones.
+[MIT](LICENSE) para el código. Los datos son de Michael ODonnell, que los publicó para una [competición de Kaggle](https://www.kaggle.com/competitions/streaming-subscription-churn-model/data), también con licencia MIT.
 
 ## Autor
 
