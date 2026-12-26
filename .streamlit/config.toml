@@ -19,5 +19,8 @@ textColor = "#e8edee"
 [client]
 toolbarMode = "minimal"
 
+[server]
+address = "localhost"
+
 [browser]
 gatherUsageStats = false
