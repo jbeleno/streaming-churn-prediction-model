@@ -55,4 +55,5 @@ def test_calibration_goes_from_the_lowest_risk_to_the_highest(scored):
     predicted = [found.predicted for found in calibration(*scored)]
 
     assert predicted == sorted(predicted)
-    assert predicted[0] < 0.1 < 0.9 < predicted[-1]
+    assert predicted[0] < 0.1
+    assert predicted[-1] > 0.9
