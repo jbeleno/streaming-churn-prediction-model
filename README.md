@@ -1,7 +1,5 @@
 # Streaming Churn
 
-[![CI](https://github.com/jbeleno/streaming-churn-prediction-model/actions/workflows/ci.yml/badge.svg)](https://github.com/jbeleno/streaming-churn-prediction-model/actions/workflows/ci.yml)
-
 ¿Qué clientes de un servicio de música están por cancelar, por qué, y a cuáles compensa llamar? Este proyecto lo responde con un modelo que cabe en una tabla de 22 números, y una demo donde pones tus costes y sale la lista de llamadas.
 
 ![El modelo entero](docs/img/tabla-de-puntos.svg)
@@ -77,10 +75,10 @@ Para entrenar con tus datos: `--train-csv clientes.csv`, con las columnas de `da
 
 [Arquitectura](docs/arquitectura.md) · [Ficha del modelo](docs/ficha-del-modelo.md) · [Evaluación](docs/evaluacion.md)
 
+Antes de publicar un cambio, un solo comando pasa estilo, tipos, pruebas y cobertura en Python 3.12 y 3.14:
+
 ```bash
-uv run pytest      # pruebas
-uv run mypy        # tipos
-uv run ruff check  # estilo
+./check.sh
 ```
 
 `notebooks/analisis_exploratorio.ipynb` es el cuaderno con el que empezó el proyecto, con sus salidas originales. Sus cifras (AUC 0,9347 con Random Forest) no son las de aquí: usa otra codificación, y su búsqueda de ajustes puntuaba `nan` en todos los candidatos, así que no llegó a elegir ninguno. El código está corregido; las salidas, no regeneradas. Se abre con `uv run --group notebook jupyter lab notebooks`.
