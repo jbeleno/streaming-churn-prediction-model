@@ -4,6 +4,7 @@ from sklearn.metrics import log_loss as sklearn_log_loss
 from sklearn.metrics import roc_auc_score
 
 from churn.metrics import (
+    CalibrationBin,
     WeightedAuc,
     bootstrap,
     calibration,
@@ -49,6 +50,12 @@ def test_honest_probabilities_are_calibrated_and_inflated_ones_are_not(scored):
 
     assert honest < 0.03
     assert inflated > 0.1
+
+
+def test_errors_in_opposite_directions_do_not_cancel_out():
+    bins = [CalibrationBin(0.2, 0.4, 10), CalibrationBin(0.8, 0.6, 30)]
+
+    assert calibration_error(bins) == pytest.approx(0.2)
 
 
 def test_calibration_goes_from_the_lowest_risk_to_the_highest(scored):
