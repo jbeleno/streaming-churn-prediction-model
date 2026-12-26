@@ -47,6 +47,17 @@ def test_a_broken_table_lists_its_problems(unlabelled, tmp_path, capsys):
     assert not (tmp_path / "x.csv").exists()
 
 
+def test_the_real_churn_rate_shortens_the_list(unlabelled, tmp_path):
+    called = []
+    for rate in ("0.5", "0.05"):
+        output = tmp_path / f"{rate}.csv"
+        options = ["--output", str(output), "--churn-rate", rate]
+        assert main(["plan", "--input", str(unlabelled), *options]) == 0
+        called.append(pd.read_csv(output)["call"].sum())
+
+    assert called[0] > 2 * called[1] > 0
+
+
 def test_the_list_never_replaces_the_customers(unlabelled, capsys):
     before = unlabelled.read_text()
 

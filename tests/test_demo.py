@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+import pandas as pd
 import pytest
 from customers import read_upload
 from streamlit.testing.v1 import AppTest
@@ -25,6 +26,18 @@ def test_the_first_screen_already_has_an_answer(demo):
     # In the first column, which is what a phone shows on top.
     assert "Llama a " in demo.tabs[0].columns[0].subheader[0].value
     assert len(demo.dataframe[0].value) == 200
+
+
+def test_the_file_has_the_whole_list_and_not_only_the_rows_on_screen(monkeypatch):
+    files = {}
+    monkeypatch.setattr(
+        "streamlit.download_button", lambda _, data, name, *__, **___: files.update({name: data})
+    )
+    app = AppTest.from_file(str(ROOT / "app" / "main.py"), default_timeout=30).run()
+
+    called = int(app.subheader[0].value.split()[2])
+    assert called > 200
+    assert len(pd.read_csv(io.StringIO(files["llamadas.csv"]))) == called
 
 
 def test_an_expensive_call_leaves_nobody_to_call(demo):
