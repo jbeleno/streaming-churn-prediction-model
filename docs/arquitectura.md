@@ -22,6 +22,7 @@ flowchart LR
 | Módulo | Qué decide |
 |---|---|
 | `schema.py` | Qué columnas y rangos se aceptan. Junta todos los problemas antes de quejarse |
+| `reading.py` | Leer el CSV de otra persona: con comas o como lo guarda una hoja de cálculo en español |
 | `dataset.py` | Dónde están los datos y si son, byte a byte, los de las cifras publicadas |
 | `binning.py`, `bins.py` | Aprender en qué grupos se parte cada variable, y saber a cuál va cada valor |
 | `estimators.py` | Cómo se entrena la tabla de puntos, y la regla manual contra la que compite |

@@ -8,11 +8,10 @@ from pathlib import Path
 from urllib.request import urlopen
 
 import pytest
-from customers import read_customers
+from customers import read_upload
 from streamlit.testing.v1 import AppTest
 
 from churn.dataset import ROOT
-from churn.schema import SchemaError
 
 
 @pytest.fixture
@@ -47,13 +46,7 @@ def test_the_churn_rate_reaches_the_customer_tab(demo):
 def test_customers_without_an_id_are_numbered(scorecard, customers):
     file = io.BytesIO(customers.drop(columns="customer_id").head(3).to_csv(index=False).encode())
 
-    assert read_customers(file, scorecard)["customer_id"].tolist() == [1, 2, 3]
-
-
-@pytest.mark.parametrize("content", [b"", b"\xff\xfe\x00", b"a,b\n1,2,3\n4\n5,6,7,8"])
-def test_a_file_that_is_not_a_csv_is_explained(scorecard, content):
-    with pytest.raises(SchemaError):
-        read_customers(io.BytesIO(content), scorecard)
+    assert read_upload(file, scorecard)["customer_id"].tolist() == [1, 2, 3]
 
 
 def _risk(title: str) -> int:

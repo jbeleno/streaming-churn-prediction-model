@@ -46,7 +46,7 @@ uv run churn plan --input data/test.csv --churn-rate 0.05
 uv run churn explain --input data/test.csv --customer 200001
 ```
 
-El CSV necesita las ocho columnas de la tabla: `weekly_hours`, `subscription_type`, `customer_service_inquiries`, `age`, `song_skip_rate`, `num_subscription_pauses`, `notifications_clicked` y `weekly_unique_songs`. Las demás se ignoran. Si falta algo o hay valores imposibles, dice todo lo que está mal de una vez.
+El CSV necesita las ocho columnas de la tabla: `weekly_hours`, `subscription_type`, `customer_service_inquiries`, `age`, `song_skip_rate`, `num_subscription_pauses`, `notifications_clicked` y `weekly_unique_songs`. Las demás se ignoran. Va en UTF-8, con comas o como lo guarda una hoja de cálculo en español (`;` y coma decimal). Si falta algo o hay valores imposibles, dice todo lo que está mal de una vez.
 
 Desde Python:
 

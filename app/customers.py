@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from churn.dataset import SCORECARD_JSON, TEST_CSV
+from churn.reading import read_customers
 from churn.schema import ID, SchemaError, validate
 from churn.scorecard import Scorecard
 from churn.wording import VARIABLES
@@ -23,12 +24,9 @@ def load_sample() -> pd.DataFrame:
     return pd.read_csv(TEST_CSV, nrows=SAMPLE_SIZE)
 
 
-def read_customers(file: IO[bytes], scorecard: Scorecard) -> pd.DataFrame:
+def read_upload(file: IO[bytes], scorecard: Scorecard) -> pd.DataFrame:
     """Read an uploaded CSV; raise ``SchemaError`` when it cannot be scored."""
-    try:
-        table = pd.read_csv(file)
-    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as error:
-        raise SchemaError(["no es un CSV separado por comas y en UTF-8"]) from error
+    table = read_customers(file)
     if ID not in table:
         table.insert(0, ID, range(1, len(table) + 1))
     validate(table, (ID, *scorecard.inputs))
@@ -54,7 +52,7 @@ def choose_customers(scorecard: Scorecard) -> pd.DataFrame | None:
     if file is None:
         return load_sample()
     try:
-        return read_customers(file, scorecard)
+        return read_upload(file, scorecard)
     except SchemaError as error:
         problems = "\n".join(f"- {problem}" for problem in error.problems)
         st.error(f"No se puede usar **{file.name}**:\n{problems}")

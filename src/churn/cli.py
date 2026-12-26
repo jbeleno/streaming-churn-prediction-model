@@ -14,6 +14,7 @@ from churn.campaign import Campaign, call_list
 from churn.dataset import ROOT, SCORECARD_JSON, TRAIN_CSV
 from churn.explain import explain, warning_signs
 from churn.numbers import number, percent
+from churn.reading import read_customers
 from churn.schema import ID, SchemaError, validate
 from churn.scorecard import Scorecard
 from churn.wording import VARIABLES
@@ -67,7 +68,7 @@ def explain_customer(options: argparse.Namespace) -> int:
     """Print the reasons behind the risk of one customer."""
     scorecard = Scorecard.load(options.model)
     table = _customers(options.input, scorecard, (ID,))
-    customer = table[table[ID].astype(str) == options.customer]
+    customer = table[table[ID] == options.customer]
     if len(customer) != 1:
         raise ValueError(f"hay {len(customer)} clientes con id {options.customer}")
     risk = scorecard.probability(customer, options.churn_rate)[0]
@@ -92,7 +93,7 @@ def demo(options: argparse.Namespace) -> int:
 
 
 def _customers(path: Path, scorecard: Scorecard, extra: tuple[str, ...] = ()) -> pd.DataFrame:
-    table = pd.read_csv(path)
+    table = read_customers(path)
     validate(table, (*scorecard.inputs, *extra))
     return table
 
