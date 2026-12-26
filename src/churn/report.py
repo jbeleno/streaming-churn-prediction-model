@@ -16,8 +16,9 @@ from churn.scorecard import Scorecard
 _NOT_SERVED = """**No es el que se guarda.** La demo y la terminal solo saben usar otro, {}, y es \
 el que queda en `models/`: sus cifras están en la tabla."""
 
-_SIMULATED = """**Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla con la que se \
-generaron, no lo que pasaría con clientes reales (ver [la ficha](ficha-del-modelo.md))."""
+_SIMULATED = """**Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla \
+con la que se generaron, no lo que pasaría con clientes reales \
+(ver [la ficha](ficha-del-modelo.md))."""
 
 
 def write(evaluation: Evaluation, scorecard: Scorecard, folder: Path, *, simulated: bool) -> None:
