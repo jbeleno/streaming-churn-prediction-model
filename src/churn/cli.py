@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import socket
 import sys
 from pathlib import Path
 
@@ -86,6 +87,11 @@ def explain_customer(options: argparse.Namespace) -> int:
 
 def demo(options: argparse.Namespace) -> int:
     """Open the demo in the browser."""
+    with socket.socket() as probe:
+        if probe.connect_ex(("localhost", options.port)) == 0:
+            raise ValueError(
+                f"el puerto {options.port} está ocupado: cierra la otra demo o pon otro --port"
+            )
     # Streamlit reads its settings from the current folder: without them it answers the network.
     os.chdir(ROOT)
     from streamlit.web import cli

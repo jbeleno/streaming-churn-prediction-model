@@ -1,4 +1,5 @@
 import json
+import socket
 
 import pandas as pd
 import pytest
@@ -58,6 +59,13 @@ def test_a_port_that_does_not_exist_is_rejected(capsys):
     with pytest.raises(SystemExit):
         main(["demo", "--port", "70000"])
     assert "de 1 a 65535" in capsys.readouterr().err
+
+
+def test_a_taken_port_is_explained(capsys):
+    with socket.create_server(("127.0.0.1", 0)) as other:
+        port = other.getsockname()[1]
+        assert main(["demo", "--port", str(port)]) == 2
+    assert f"el puerto {port} está ocupado" in capsys.readouterr().err
 
 
 def test_a_trial_writes_model_and_report_apart_from_the_published_ones(tmp_path, monkeypatch):
