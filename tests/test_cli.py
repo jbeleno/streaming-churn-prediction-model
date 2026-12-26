@@ -66,6 +66,21 @@ def test_the_list_never_replaces_the_customers(unlabelled, capsys):
     assert unlabelled.read_text() == before
 
 
+@pytest.mark.parametrize(
+    ("source", "output", "said"),
+    [
+        ("nothing.csv", "calls.csv", "no existe"),
+        (".", "calls.csv", "es una carpeta, no un archivo"),
+        ("customers.csv", "nowhere/calls.csv", "no existe la carpeta"),
+    ],
+)
+def test_a_wrong_path_is_explained(unlabelled, capsys, source, output, said):
+    folder = unlabelled.parent
+
+    assert main(["plan", "--input", str(folder / source), "--output", str(folder / output)]) == 2
+    assert said in capsys.readouterr().err
+
+
 def test_a_port_that_does_not_exist_is_rejected(capsys):
     with pytest.raises(SystemExit):
         main(["demo", "--port", "70000"])

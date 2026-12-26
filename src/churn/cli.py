@@ -30,6 +30,10 @@ def main(arguments: list[str] | None = None) -> int:
         return int(options.run(options))
     except SchemaError as error:
         print("No se puede usar la tabla:", *error.problems, sep="\n  - ", file=sys.stderr)
+    except FileNotFoundError as error:
+        print(f"Error: no existe {error.filename}", file=sys.stderr)
+    except IsADirectoryError as error:
+        print(f"Error: {error.filename} es una carpeta, no un archivo", file=sys.stderr)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
     return 2
@@ -49,6 +53,8 @@ def plan(options: argparse.Namespace) -> int:
     """Write the call list and print what it is expected to leave."""
     if options.output.resolve() == options.input.resolve():
         raise ValueError("la lista pisaría tu tabla de clientes; pon otro nombre en --output")
+    if not options.output.parent.is_dir():
+        raise ValueError(f"no existe la carpeta {options.output.parent}")
     scorecard = Scorecard.load(options.model)
     table = _customers(options.input, scorecard)
     campaign = _campaign(options)
