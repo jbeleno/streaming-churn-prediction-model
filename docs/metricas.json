@@ -1,0 +1,530 @@
+{
+  "rows": 125000,
+  "churn_rate": 0.51339,
+  "campaign": {
+    "contact_cost": 5.0,
+    "customer_value": 60.0,
+    "success_rate": 0.2
+  },
+  "call_everyone_per_1000": 1160.704,
+  "models": [
+    {
+      "key": "majority",
+      "label": "Clase mayoritaria",
+      "auc": {
+        "value": 0.49999,
+        "low": 0.49779,
+        "high": 0.50217
+      },
+      "auc_gap": {
+        "value": -0.44187,
+        "low": -0.44422,
+        "high": -0.43943
+      },
+      "log_loss": {
+        "value": 0.69279,
+        "low": 0.69263,
+        "high": 0.69294
+      },
+      "calibration_error": 0.00318,
+      "accuracy": 0.51339,
+      "precision": 0.51339,
+      "recall": 1.0,
+      "f1": 0.67847,
+      "profit_per_1000": {
+        "value": 1160.704,
+        "low": 1126.72,
+        "high": 1195.9432
+      },
+      "size_kb": 0.91895,
+      "settings": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "key": "red_flags",
+      "label": "Regla de 3 alarmas",
+      "auc": {
+        "value": 0.79327,
+        "low": 0.79082,
+        "high": 0.79566
+      },
+      "auc_gap": {
+        "value": -0.14858,
+        "low": -0.15076,
+        "high": -0.14629
+      },
+      "log_loss": {
+        "value": 0.51815,
+        "low": 0.51549,
+        "high": 0.52088
+      },
+      "calibration_error": 0.00496,
+      "accuracy": 0.7492,
+      "precision": 0.71928,
+      "recall": 0.83888,
+      "f1": 0.77449,
+      "profit_per_1000": {
+        "value": 2174.304,
+        "low": 2148.1222,
+        "high": 2199.5182
+      },
+      "size_kb": 0.29004,
+      "settings": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "key": "scorecard",
+      "label": "Tabla de puntos",
+      "auc": {
+        "value": 0.94058,
+        "low": 0.93939,
+        "high": 0.94166
+      },
+      "auc_gap": {
+        "value": -0.00128,
+        "low": -0.00176,
+        "high": -0.00076
+      },
+      "log_loss": {
+        "value": 0.29883,
+        "low": 0.29613,
+        "high": 0.30176
+      },
+      "calibration_error": 0.01406,
+      "accuracy": 0.84668,
+      "precision": 0.83609,
+      "recall": 0.87238,
+      "f1": 0.85385,
+      "profit_per_1000": {
+        "value": 2758.76,
+        "low": 2734.063,
+        "high": 2784.5132
+      },
+      "size_kb": 1.17383,
+      "settings": [
+        {
+          "min_gain": 0.0001
+        },
+        {
+          "min_gain": 0.0001
+        },
+        {
+          "min_gain": 0.0001
+        },
+        {
+          "min_gain": 0.0001
+        },
+        {
+          "min_gain": 0.0001
+        }
+      ]
+    },
+    {
+      "key": "logistic",
+      "label": "Regresión logística",
+      "auc": {
+        "value": 0.89147,
+        "low": 0.88977,
+        "high": 0.89319
+      },
+      "auc_gap": {
+        "value": -0.05038,
+        "low": -0.05158,
+        "high": -0.04915
+      },
+      "log_loss": {
+        "value": 0.41173,
+        "low": 0.40866,
+        "high": 0.41474
+      },
+      "calibration_error": 0.01187,
+      "accuracy": 0.80222,
+      "precision": 0.80766,
+      "recall": 0.80692,
+      "f1": 0.80729,
+      "profit_per_1000": {
+        "value": 2441.568,
+        "low": 2417.0066,
+        "high": 2465.5214
+      },
+      "size_kb": 4.32812,
+      "settings": [
+        {
+          "logisticregression__alpha": 1.0
+        },
+        {
+          "logisticregression__alpha": 1.0
+        },
+        {
+          "logisticregression__alpha": 1.0
+        },
+        {
+          "logisticregression__alpha": 1.0
+        },
+        {
+          "logisticregression__alpha": 1.0
+        }
+      ]
+    },
+    {
+      "key": "random_forest",
+      "label": "Random Forest",
+      "auc": {
+        "value": 0.93646,
+        "low": 0.93515,
+        "high": 0.93766
+      },
+      "auc_gap": {
+        "value": -0.00539,
+        "low": -0.00589,
+        "high": -0.00486
+      },
+      "log_loss": {
+        "value": 0.3382,
+        "low": 0.33609,
+        "high": 0.34039
+      },
+      "calibration_error": 0.05429,
+      "accuracy": 0.84606,
+      "precision": 0.84199,
+      "recall": 0.86191,
+      "f1": 0.85183,
+      "profit_per_1000": {
+        "value": 2732.48,
+        "low": 2706.8604,
+        "high": 2757.7164
+      },
+      "size_kb": 184165.33301,
+      "settings": [
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        }
+      ]
+    },
+    {
+      "key": "xgboost",
+      "label": "XGBoost",
+      "auc": {
+        "value": 0.94186,
+        "low": 0.94072,
+        "high": 0.94299
+      },
+      "auc_gap": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "log_loss": {
+        "value": 0.29536,
+        "low": 0.29267,
+        "high": 0.29822
+      },
+      "calibration_error": 0.01378,
+      "accuracy": 0.8473,
+      "precision": 0.85727,
+      "recall": 0.8429,
+      "f1": 0.85002,
+      "profit_per_1000": {
+        "value": 2767.288,
+        "low": 2742.694,
+        "high": 2792.217
+      },
+      "size_kb": 1156.74707,
+      "settings": [
+        {
+          "xgbclassifier__max_depth": 3,
+          "xgbclassifier__n_estimators": 1000
+        },
+        {
+          "xgbclassifier__max_depth": 3,
+          "xgbclassifier__n_estimators": 1000
+        },
+        {
+          "xgbclassifier__max_depth": 3,
+          "xgbclassifier__n_estimators": 1000
+        },
+        {
+          "xgbclassifier__max_depth": 3,
+          "xgbclassifier__n_estimators": 1000
+        },
+        {
+          "xgbclassifier__max_depth": 3,
+          "xgbclassifier__n_estimators": 1000
+        }
+      ]
+    }
+  ],
+  "chosen": "scorecard",
+  "calibration": [
+    {
+      "predicted": 0.00486,
+      "observed": 0.00024,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.02671,
+      "observed": 0.01784,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.09082,
+      "observed": 0.09952,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.18661,
+      "observed": 0.21736,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.48025,
+      "observed": 0.50208,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.56838,
+      "observed": 0.5408,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.86586,
+      "observed": 0.846,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.92559,
+      "observed": 0.91608,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.98712,
+      "observed": 0.994,
+      "customers": 12500
+    },
+    {
+      "predicted": 0.99801,
+      "observed": 1.0,
+      "customers": 12500
+    }
+  ],
+  "segments": [
+    {
+      "variable": "Plan",
+      "group": "Family",
+      "customers": 31072,
+      "churn_rate": 0.34581,
+      "predicted_rate": 0.34408,
+      "auc": 0.93042,
+      "missed": 0.21405,
+      "false_alarms": 0.12446
+    },
+    {
+      "variable": "Plan",
+      "group": "Free",
+      "customers": 31269,
+      "churn_rate": 0.79408,
+      "predicted_rate": 0.794,
+      "auc": 0.93269,
+      "missed": 0.05228,
+      "false_alarms": 0.4128
+    },
+    {
+      "variable": "Plan",
+      "group": "Premium",
+      "customers": 31354,
+      "churn_rate": 0.3391,
+      "predicted_rate": 0.34094,
+      "auc": 0.92936,
+      "missed": 0.21953,
+      "false_alarms": 0.12475
+    },
+    {
+      "variable": "Plan",
+      "group": "Student",
+      "customers": 31305,
+      "churn_rate": 0.57393,
+      "predicted_rate": 0.574,
+      "auc": 0.92343,
+      "missed": 0.12567,
+      "false_alarms": 0.24007
+    },
+    {
+      "variable": "Consultas a soporte",
+      "group": "High",
+      "customers": 41583,
+      "churn_rate": 0.74333,
+      "predicted_rate": 0.74324,
+      "auc": 0.92587,
+      "missed": 0.06875,
+      "false_alarms": 0.37234
+    },
+    {
+      "variable": "Consultas a soporte",
+      "group": "Low",
+      "customers": 41873,
+      "churn_rate": 0.28923,
+      "predicted_rate": 0.28937,
+      "auc": 0.93779,
+      "missed": 0.2411,
+      "false_alarms": 0.09925
+    },
+    {
+      "variable": "Consultas a soporte",
+      "group": "Medium",
+      "customers": 41544,
+      "churn_rate": 0.50917,
+      "predicted_rate": 0.50921,
+      "auc": 0.92491,
+      "missed": 0.14868,
+      "false_alarms": 0.19847
+    },
+    {
+      "variable": "Horas a la semana",
+      "group": "hasta 5",
+      "customers": 12447,
+      "churn_rate": 0.89122,
+      "predicted_rate": 0.89083,
+      "auc": 0.94391,
+      "missed": 0.02596,
+      "false_alarms": 0.54727
+    },
+    {
+      "variable": "Horas a la semana",
+      "group": "de 5 a 10",
+      "customers": 12536,
+      "churn_rate": 0.72543,
+      "predicted_rate": 0.72533,
+      "auc": 0.92567,
+      "missed": 0.07532,
+      "false_alarms": 0.35357
+    },
+    {
+      "variable": "Horas a la semana",
+      "group": "de 10 a 40",
+      "customers": 75007,
+      "churn_rate": 0.49557,
+      "predicted_rate": 0.49554,
+      "auc": 0.92665,
+      "missed": 0.14915,
+      "false_alarms": 0.1941
+    },
+    {
+      "variable": "Horas a la semana",
+      "group": "más de 40",
+      "customers": 25010,
+      "churn_rate": 0.27253,
+      "predicted_rate": 0.273,
+      "auc": 0.93852,
+      "missed": 0.24545,
+      "false_alarms": 0.09195
+    },
+    {
+      "variable": "Edad",
+      "group": "hasta 24",
+      "customers": 14153,
+      "churn_rate": 0.62079,
+      "predicted_rate": 0.62075,
+      "auc": 0.93291,
+      "missed": 0.10369,
+      "false_alarms": 0.24483
+    },
+    {
+      "variable": "Edad",
+      "group": "de 25 a 34",
+      "customers": 20413,
+      "churn_rate": 0.5085,
+      "predicted_rate": 0.50858,
+      "auc": 0.93442,
+      "missed": 0.1341,
+      "false_alarms": 0.14971
+    },
+    {
+      "variable": "Edad",
+      "group": "de 35 a 60",
+      "customers": 52259,
+      "churn_rate": 0.40632,
+      "predicted_rate": 0.40638,
+      "auc": 0.93643,
+      "missed": 0.16874,
+      "false_alarms": 0.14446
+    },
+    {
+      "variable": "Edad",
+      "group": "61 o más",
+      "customers": 38175,
+      "churn_rate": 0.62276,
+      "predicted_rate": 0.62275,
+      "auc": 0.93428,
+      "missed": 0.09691,
+      "false_alarms": 0.25533
+    },
+    {
+      "variable": "Años de alta",
+      "group": "hasta 1",
+      "customers": 15676,
+      "churn_rate": 0.51301,
+      "predicted_rate": 0.51444,
+      "auc": 0.94046,
+      "missed": 0.12671,
+      "false_alarms": 0.18169
+    },
+    {
+      "variable": "Años de alta",
+      "group": "de 1 a 3",
+      "customers": 31188,
+      "churn_rate": 0.51199,
+      "predicted_rate": 0.51249,
+      "auc": 0.94086,
+      "missed": 0.12638,
+      "false_alarms": 0.18108
+    },
+    {
+      "variable": "Años de alta",
+      "group": "más de 3",
+      "customers": 78136,
+      "churn_rate": 0.51403,
+      "predicted_rate": 0.51359,
+      "auc": 0.94049,
+      "missed": 0.1283,
+      "false_alarms": 0.17992
+    }
+  ],
+  "rate_scenarios": [
+    {
+      "churn_rate": 0.2,
+      "precision_corrected": 0.77253,
+      "called_corrected": 0.19214,
+      "profit_corrected": 820.49083,
+      "profit_uncorrected": 326.10245
+    },
+    {
+      "churn_rate": 0.05,
+      "precision_corrected": 0.94653,
+      "called_corrected": 0.02279,
+      "profit_corrected": 144.87887,
+      "profit_uncorrected": -838.24965
+    }
+  ]
+}
