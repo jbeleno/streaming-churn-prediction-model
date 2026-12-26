@@ -19,7 +19,15 @@ def test_only_calls_made_cost_or_leave_money():
 
 
 @pytest.mark.parametrize(
-    "broken", [{"contact_cost": -1}, {"customer_value": 0}, {"success_rate": 0}]
+    "broken",
+    [
+        {"contact_cost": -1},
+        {"contact_cost": float("nan")},
+        {"customer_value": 0},
+        {"customer_value": float("inf")},
+        {"success_rate": 0},
+        {"success_rate": float("nan")},
+    ],
 )
 def test_impossible_campaigns_are_rejected(broken):
     with pytest.raises(ValueError, match=r"el valor tiene que ser|el éxito va"):

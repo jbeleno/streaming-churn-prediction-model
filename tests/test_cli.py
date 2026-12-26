@@ -46,6 +46,20 @@ def test_a_broken_table_lists_its_problems(unlabelled, tmp_path, capsys):
     assert not (tmp_path / "x.csv").exists()
 
 
+def test_the_list_never_replaces_the_customers(unlabelled, capsys):
+    before = unlabelled.read_text()
+
+    assert main(["plan", "--input", str(unlabelled), "--output", str(unlabelled)]) == 2
+    assert "pisaría tu tabla" in capsys.readouterr().err
+    assert unlabelled.read_text() == before
+
+
+def test_a_port_that_does_not_exist_is_rejected(capsys):
+    with pytest.raises(SystemExit):
+        main(["demo", "--port", "70000"])
+    assert "de 1 a 65535" in capsys.readouterr().err
+
+
 def test_reproduce_writes_model_and_report(tmp_path):
     arguments = ["reproduce", "--sample", "1500", "--threads", "2", "--output", str(tmp_path)]
 

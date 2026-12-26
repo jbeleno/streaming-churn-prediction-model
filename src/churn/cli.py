@@ -44,6 +44,8 @@ def reproduce(options: argparse.Namespace) -> int:
 
 def plan(options: argparse.Namespace) -> int:
     """Write the call list and print what it is expected to leave."""
+    if options.output.resolve() == options.input.resolve():
+        raise ValueError("la lista pisaría tu tabla de clientes; pon otro nombre en --output")
     scorecard = Scorecard.load(options.model)
     table = _customers(options.input, scorecard)
     campaign = _campaign(options)
@@ -130,9 +132,16 @@ def _parser() -> argparse.ArgumentParser:
     command.set_defaults(run=explain_customer)
 
     command = commands.add_parser("demo", help="abre la demo en el navegador")
-    command.add_argument("--port", type=int, default=8501)
+    command.add_argument("--port", type=_port, default=8501)
     command.set_defaults(run=demo)
     return parser
+
+
+def _port(text: str) -> int:
+    number = int(text)
+    if not 0 < number < 65_536:
+        raise argparse.ArgumentTypeError("tiene que ir de 1 a 65535")
+    return number
 
 
 def _add_model(command: argparse.ArgumentParser) -> None:

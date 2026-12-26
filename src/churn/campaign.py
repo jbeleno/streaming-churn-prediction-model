@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -20,7 +21,7 @@ class Campaign:
     success_rate: float = 0.2
 
     def __post_init__(self) -> None:
-        if self.contact_cost < 0 or self.customer_value <= 0:
+        if not (0 <= self.contact_cost < math.inf and 0 < self.customer_value < math.inf):
             raise ValueError("el coste no puede ser negativo y el valor tiene que ser mayor que 0")
         if not 0 < self.success_rate <= 1:
             raise ValueError("el éxito va de 0 a 1, sin contar el 0")
