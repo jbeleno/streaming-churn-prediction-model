@@ -6,23 +6,36 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from churn.candidates import SERVED
 from churn.charts import draw_all
 from churn.evaluation import AUC_MARGIN, Evaluation
 from churn.metrics import Interval
 from churn.numbers import number, percent
 from churn.scorecard import Scorecard
 
+_NOT_SERVED = """**No es el que se guarda.** La demo y la terminal solo saben usar otro, {}, y es \
+el que queda en `models/`: sus cifras están en la tabla."""
 
-def write(evaluation: Evaluation, scorecard: Scorecard, folder: Path) -> None:
+_SIMULATED = """**Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla con la que se \
+generaron, no lo que pasaría con clientes reales (ver [la ficha](ficha-del-modelo.md))."""
+
+
+def write(evaluation: Evaluation, scorecard: Scorecard, folder: Path, *, simulated: bool) -> None:
     draw_all(evaluation, scorecard, folder / "img")
     metrics = json.dumps(_rounded(asdict(evaluation)), indent=2, ensure_ascii=False)
     (folder / "metricas.json").write_text(metrics + "\n", encoding="utf-8")
-    (folder / "evaluacion.md").write_text(render(evaluation), encoding="utf-8")
+    (folder / "evaluacion.md").write_text(render(evaluation, simulated=simulated), encoding="utf-8")
 
 
-def render(evaluation: Evaluation) -> str:
-    sections = [_summary, _comparison, _calibration, _money, _other_rates, _failures]
-    return "\n\n".join(section(evaluation) for section in sections) + "\n"
+def render(evaluation: Evaluation, *, simulated: bool) -> str:
+    warnings = []
+    if evaluation.chosen != SERVED:
+        warnings.append(_NOT_SERVED.format(evaluation.model(SERVED).label.lower()))
+    if simulated:
+        warnings.append(_SIMULATED)
+    sections = [_comparison, _calibration, _money, _other_rates, _failures]
+    text = [_summary(evaluation), *warnings, *(section(evaluation) for section in sections)]
+    return "\n\n".join(text) + "\n"
 
 
 def _summary(evaluation: Evaluation) -> str:
@@ -31,12 +44,9 @@ def _summary(evaluation: Evaluation) -> str:
 
 Página generada por `uv run churn reproduce`; no se edita a mano.
 
-El modelo que se sirve es **{chosen.label.lower()}**: AUC-ROC {_interval(chosen.auc, 3)}. \
+El modelo elegido es **{chosen.label.lower()}**: AUC-ROC {_interval(chosen.auc, 3)}. \
 Se midió sobre {number(evaluation.rows)} clientes, cada uno puntuado por un modelo que no lo vio. \
-Los corchetes son el intervalo del 95 % (bootstrap por cliente).
-
-**Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla con la que se \
-generaron, no lo que pasaría con clientes reales (ver [la ficha](ficha-del-modelo.md))."""
+Los corchetes son el intervalo del 95 % (bootstrap por cliente)."""
 
 
 def _comparison(evaluation: Evaluation) -> str:

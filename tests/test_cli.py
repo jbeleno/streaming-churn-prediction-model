@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from churn.cli import main
-from churn.dataset import TEST_CSV
+from churn.dataset import SCORECARD_JSON, TEST_CSV, TRAIN_CSV
 
 
 @pytest.fixture
@@ -60,20 +60,29 @@ def test_a_port_that_does_not_exist_is_rejected(capsys):
     assert "de 1 a 65535" in capsys.readouterr().err
 
 
-def test_reproduce_writes_model_and_report(tmp_path):
-    arguments = ["reproduce", "--sample", "1500", "--threads", "2", "--output", str(tmp_path)]
+def test_a_trial_writes_model_and_report_apart_from_the_published_ones(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    published = SCORECARD_JSON.read_bytes()
 
-    assert main(arguments) == 0
+    pd.read_csv(TRAIN_CSV, nrows=2000).to_csv("mine.csv", index=False)
 
-    metrics = json.loads((tmp_path / "docs" / "metricas.json").read_text())
+    options = ["--train-csv", "mine.csv", "--sample", "1500", "--threads", "2"]
+    assert main(["reproduce", *options]) == 0
+
+    assert SCORECARD_JSON.read_bytes() == published
+    trial = tmp_path / "prueba"
+    page = (trial / "docs" / "evaluacion.md").read_text()
+    assert "Los datos son simulados" not in page
+    metrics = json.loads((trial / "docs" / "metricas.json").read_text())
+    assert ("No es el que se guarda" in page) == (metrics["chosen"] != "scorecard")
     assert metrics["rows"] == 1500
     assert [model["key"] for model in metrics["models"]][:3] == [
         "majority",
         "red_flags",
         "scorecard",
     ]
-    assert (tmp_path / "models" / "scorecard.json").exists()
-    assert {path.name for path in (tmp_path / "docs" / "img").iterdir()} == {
+    assert (trial / "models" / "scorecard.json").exists()
+    assert {path.name for path in (trial / "docs" / "img").iterdir()} == {
         "calibracion.svg",
         "comparacion.svg",
         "tabla-de-puntos.svg",

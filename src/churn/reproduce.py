@@ -11,7 +11,7 @@ from threadpoolctl import threadpool_limits
 
 from churn import report
 from churn.campaign import Campaign
-from churn.candidates import SEED, candidates
+from churn.candidates import SEED, SERVED, candidates
 from churn.dataset import fingerprint, is_original, load_labelled
 from churn.estimators import ScorecardClassifier
 from churn.evaluation import evaluate
@@ -19,14 +19,13 @@ from churn.validation import tune
 
 log = logging.getLogger(__name__)
 
-SERVED = "scorecard"
-
 
 def reproduce(
     train_csv: Path, output: Path, threads: int, campaign: Campaign, sample: int | None = None
 ) -> None:
     """Write ``models/scorecard.json`` and the report under ``output``."""
-    if not is_original(train_csv):
+    original = is_original(train_csv)
+    if not original:
         log.warning("%s no son los datos publicados: las cifras cambiarán", train_csv)
     table, churned = load_labelled(train_csv)
     if sample is not None and sample < len(table):
@@ -51,5 +50,5 @@ def reproduce(
         scikit_learn=version("scikit-learn"),
     )
     scorecard.save(output / "models" / "scorecard.json")
-    report.write(evaluation, scorecard, output / "docs")
+    report.write(evaluation, scorecard, output / "docs", simulated=original)
     log.info("escrito %s", output / "docs" / "evaluacion.md")

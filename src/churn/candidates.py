@@ -16,6 +16,8 @@ from churn.estimators import RedFlagRule, ScorecardClassifier
 from churn.schema import CATEGORICAL, NUMERIC
 
 SEED = 42
+# The only one the package can use without scikit-learn, whatever wins the comparison.
+SERVED = "scorecard"
 
 
 @dataclass(frozen=True)

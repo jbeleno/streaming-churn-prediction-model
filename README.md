@@ -68,7 +68,7 @@ risk = scorecard.probability(pd.read_csv("data/test.csv"))
 
 ```bash
 uv run churn reproduce                # entrena, compara, elige y escribe models/ y docs/
-uv run churn reproduce --sample 4000  # lo mismo con 4.000 clientes, para probar
+uv run churn reproduce --sample 4000  # con 4.000 clientes y en prueba/, para probar
 ```
 
 El completo tarda unos 4 minutos en un Mac ARM de 10 núcleos y vuelve a escribir los mismos ficheros. Casi todo el tiempo es de Random Forest y XGBoost; la tabla de puntos se entrena en 2 segundos. En macOS, XGBoost necesita `brew install libomp`; la demo no.

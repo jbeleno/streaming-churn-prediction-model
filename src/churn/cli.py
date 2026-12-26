@@ -38,7 +38,9 @@ def reproduce(options: argparse.Namespace) -> int:
     """Train, evaluate and write the model and its report."""
     from churn.reproduce import reproduce as run
 
-    run(options.train_csv, options.output, options.threads, _campaign(options), options.sample)
+    # A trial must not replace the published model with a worse one.
+    output = options.output or (Path("prueba") if options.sample else ROOT)
+    run(options.train_csv, output, options.threads, _campaign(options), options.sample)
     return 0
 
 
@@ -115,7 +117,11 @@ def _parser() -> argparse.ArgumentParser:
         "reproduce", help="entrena, compara y escribe el modelo y su informe"
     )
     command.add_argument("--train-csv", type=Path, default=TRAIN_CSV)
-    command.add_argument("--output", type=Path, default=ROOT, help="carpeta para models/ y docs/")
+    command.add_argument(
+        "--output",
+        type=Path,
+        help="carpeta para models/ y docs/ (por defecto, el repositorio; con --sample, prueba/)",
+    )
     command.add_argument("--threads", type=int, default=4, help="núcleos que usa (por defecto, 4)")
     command.add_argument("--sample", type=int, help="usa solo estas filas, para probar")
     _add_campaign(command)

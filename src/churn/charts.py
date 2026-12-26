@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from textwrap import shorten
 
 import matplotlib as mpl
 from matplotlib.axes import Axes
@@ -66,7 +67,7 @@ def calibration(evaluation: Evaluation) -> Figure:
 def weights(scorecard: Scorecard) -> Figure:
     """Every group of the scorecard, to the right when it pushes towards leaving."""
     rows = [
-        (f"{VARIABLES[v.name]}: {group}", weight)
+        (shorten(f"{VARIABLES[v.name]}: {group}", 45, placeholder="…"), weight)
         for v in scorecard.variables
         for group, weight in zip(describe_groups(v.name, v.bins), v.weights, strict=True)
     ][::-1]

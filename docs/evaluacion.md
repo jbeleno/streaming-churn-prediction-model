@@ -2,7 +2,7 @@
 
 Página generada por `uv run churn reproduce`; no se edita a mano.
 
-El modelo que se sirve es **tabla de puntos**: AUC-ROC 0,941 [0,939 a 0,942]. Se midió sobre 125.000 clientes, cada uno puntuado por un modelo que no lo vio. Los corchetes son el intervalo del 95 % (bootstrap por cliente).
+El modelo elegido es **tabla de puntos**: AUC-ROC 0,941 [0,939 a 0,942]. Se midió sobre 125.000 clientes, cada uno puntuado por un modelo que no lo vio. Los corchetes son el intervalo del 95 % (bootstrap por cliente).
 
 **Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla con la que se generaron, no lo que pasaría con clientes reales (ver [la ficha](ficha-del-modelo.md)).
 
