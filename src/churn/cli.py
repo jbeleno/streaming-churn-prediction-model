@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-import subprocess
 import sys
 from pathlib import Path
 
@@ -80,9 +79,12 @@ def explain_customer(options: argparse.Namespace) -> int:
 
 def demo(options: argparse.Namespace) -> int:
     """Open the demo in the browser."""
+    from streamlit.web import cli
+
     page = ROOT / "app" / "main.py"
-    command = [sys.executable, "-m", "streamlit", "run", str(page)]
-    return subprocess.run([*command, f"--server.port={options.port}"], check=False).returncode
+    # In this same process: closing the command has to free the port.
+    cli.main(["run", str(page), f"--server.port={options.port}"], prog_name="churn demo")
+    return 0
 
 
 def _customers(path: Path, scorecard: Scorecard, extra: tuple[str, ...] = ()) -> pd.DataFrame:

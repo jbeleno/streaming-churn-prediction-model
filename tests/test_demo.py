@@ -1,4 +1,11 @@
 import io
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.request import urlopen
 
 import pytest
 from customers import read_customers
@@ -51,3 +58,29 @@ def test_a_file_that_is_not_a_csv_is_explained(scorecard, content):
 
 def _risk(title: str) -> int:
     return int(title.split("%", maxsplit=1)[0])
+
+
+def answers(port: int, within: float) -> bool:
+    limit = time.monotonic() + within
+    while time.monotonic() < limit:
+        try:
+            with urlopen(f"http://127.0.0.1:{port}/_stcore/health", timeout=1):
+                return True
+        except OSError:
+            time.sleep(0.1)
+    return False
+
+
+def test_closing_the_demo_frees_the_port():
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    command = [str(Path(sys.executable).with_name("churn")), "demo", "--port", str(port)]
+    environment = os.environ | {"STREAMLIT_SERVER_HEADLESS": "true"}
+    server = subprocess.Popen(command, env=environment, stdout=subprocess.DEVNULL)
+    try:
+        assert answers(port, within=30)
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+    assert not answers(port, within=0.5)
