@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -80,6 +81,8 @@ def explain_customer(options: argparse.Namespace) -> int:
 
 def demo(options: argparse.Namespace) -> int:
     """Open the demo in the browser."""
+    # Streamlit reads its settings from the current folder: without them it answers the network.
+    os.chdir(ROOT)
     from streamlit.web import cli
 
     page = ROOT / "app" / "main.py"

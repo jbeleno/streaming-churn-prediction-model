@@ -71,16 +71,19 @@ def answers(port: int, within: float) -> bool:
     return False
 
 
-def test_closing_the_demo_frees_the_port():
+def test_the_demo_only_answers_this_computer_and_frees_its_port(tmp_path):
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
     command = [str(Path(sys.executable).with_name("churn")), "demo", "--port", str(port)]
     environment = os.environ | {"STREAMLIT_SERVER_HEADLESS": "true"}
-    server = subprocess.Popen(command, env=environment, stdout=subprocess.DEVNULL)
-    try:
-        assert answers(port, within=30)
-    finally:
-        server.terminate()
-        server.wait(timeout=10)
+    with (tmp_path / "said").open("w+") as said:
+        server = subprocess.Popen(command, env=environment, stdout=said, cwd=tmp_path)
+        try:
+            assert answers(port, within=30)
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+        said.seek(0)
+        assert "Network URL" not in said.read()
     assert not answers(port, within=0.5)
