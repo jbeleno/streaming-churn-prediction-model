@@ -37,7 +37,7 @@ class Boaster(ClassifierMixin, BaseEstimator):
     def __init__(self, certainty=0.5):
         self.certainty = certainty
 
-    def fit(self, table, churned):
+    def fit(self, *_):
         self.classes_ = np.array([0, 1])
         return self
 
