@@ -116,7 +116,7 @@ solo lo confirma un experimento con un grupo al que no se llame."""
 def _other_rates(evaluation: Evaluation) -> str:
     rows = "\n".join(
         f"| {percent(found.churn_rate, 0)} | {percent(found.called_corrected, 1)} "
-        f"| {percent(found.precision_corrected, 1)} | {number(found.profit_corrected, 0)} "
+        f"| {_or_nobody(found.precision_corrected)} | {number(found.profit_corrected, 0)} "
         f"| {number(found.profit_uncorrected, 0)} |"
         for found in evaluation.rate_scenarios
     )
@@ -129,6 +129,10 @@ menos o pierde dinero.
 | Se va | Se llama a | De ellos, se iban | Ganancia por 1.000, corrigiendo | Sin corregir |
 |---|---|---|---|---|
 {rows}"""
+
+
+def _or_nobody(share: float | None) -> str:
+    return "nadie" if share is None else percent(share, 1)
 
 
 def _failures(evaluation: Evaluation) -> str:

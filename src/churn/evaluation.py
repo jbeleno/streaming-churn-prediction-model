@@ -53,7 +53,7 @@ class RateScenario:
     """The same model in a business that loses customers at another rate."""
 
     churn_rate: float
-    precision_corrected: float
+    precision_corrected: float | None
     called_corrected: float
     profit_corrected: float
     profit_uncorrected: float
@@ -124,9 +124,10 @@ def rate_scenario(
     shift = np.log(rate / (1 - rate)) - np.log(observed / (1 - observed))
     corrected = 1 / (1 + (1 - probability) / np.maximum(probability, 1e-15) * np.exp(-shift))
     called = corrected > campaign.threshold
+    precision = np.average(outcomes[called], weights=weights[called]) if called.any() else None
     return RateScenario(
         churn_rate=rate,
-        precision_corrected=float(np.average(outcomes[called], weights=weights[called])),
+        precision_corrected=None if precision is None else float(precision),
         called_corrected=float(np.average(called, weights=weights)),
         profit_corrected=_per_1000(campaign.realised_profit(corrected, outcomes), weights),
         profit_uncorrected=_per_1000(campaign.realised_profit(probability, outcomes), weights),
