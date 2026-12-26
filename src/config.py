@@ -80,7 +80,7 @@ XGB_PARAM_GRID: dict[str, list] = {
 LOGREG_PARAM_GRID: dict[str, list] = {
     # alpha is the inverse of the old C: these are C = 0.01, 0.1, 1 and 10
     "model__alpha": [100.0, 10.0, 1.0, 0.1],
-    "model__solver": ["liblinear", "lbfgs"],
+    "model__solver": ["lbfgs"],
 }
 
 # Default search budget; override with --n-iter on the CLI for quick smoke tests.
