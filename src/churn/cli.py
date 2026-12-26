@@ -12,6 +12,7 @@ import pandas as pd
 from churn.campaign import Campaign, call_list
 from churn.dataset import ROOT, SCORECARD_JSON, TRAIN_CSV
 from churn.explain import explain, warning_signs
+from churn.numbers import number, percent
 from churn.schema import ID, SchemaError, validate
 from churn.scorecard import Scorecard
 from churn.wording import VARIABLES
@@ -52,11 +53,11 @@ def plan(options: argparse.Namespace) -> int:
 
     called = ranked[ranked["call"]]
     print(
-        f"Llama a {len(called)} de {len(ranked)} clientes "
-        f"(riesgo de más del {campaign.threshold:.1%})."
+        f"Llama a {number(len(called))} de {number(len(ranked))} clientes "
+        f"(riesgo de más del {percent(campaign.threshold, 1)})."
     )
-    print(f"Ganancia esperada: {called['expected_profit'].sum():,.0f}")
-    print(f"Llamando a todos: {ranked['expected_profit'].sum():,.0f}")
+    print(f"Ganancia esperada: {number(called['expected_profit'].sum())}")
+    print(f"Llamando a todos: {number(ranked['expected_profit'].sum())}")
     print(f"Escrito {options.output}")
     return 0
 
@@ -69,11 +70,11 @@ def explain_customer(options: argparse.Namespace) -> int:
     if len(customer) != 1:
         raise ValueError(f"hay {len(customer)} clientes con id {options.customer}")
     risk = scorecard.probability(customer, options.churn_rate)[0]
-    print(f"Cliente {options.customer}: {risk:.0%} de riesgo de irse")
+    print(f"Cliente {options.customer}: {percent(risk)} de riesgo de irse")
     for reason in explain(customer, scorecard, options.churn_rate):
         sign = "+" if reason.weight > 0 else "-"
         name = f"{VARIABLES[reason.variable]}: {reason.group}"
-        print(f"  {sign} {name:<52} sin esto, {reason.risk_without:.0%}")
+        print(f"  {sign} {name:<52} sin esto, {percent(reason.risk_without)}")
     return 0
 
 

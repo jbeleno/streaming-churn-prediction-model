@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from churn.explain import Reason, explain
+from churn.numbers import percent
 from churn.schema import ID
 from churn.scorecard import Scorecard
 from churn.wording import VARIABLES
@@ -24,7 +25,7 @@ def show_customer(table: pd.DataFrame, scorecard: Scorecard, churn_rate: float) 
     row = table[ID].eq(chosen).idxmax()
     customer = table.loc[[row]]
 
-    st.subheader(f"{risk.loc[row]:.0%} de riesgo de irse")
+    st.subheader(f"{percent(risk.loc[row])} de riesgo de irse")
     st.markdown("A la derecha, lo que empuja a irse; a la izquierda, lo que empuja a quedarse.")
     reasons = explain(customer, scorecard, churn_rate)
     st.altair_chart(_reasons_chart(reasons), width="stretch")
@@ -32,7 +33,8 @@ def show_customer(table: pd.DataFrame, scorecard: Scorecard, churn_rate: float) 
     if strongest.weight > 0:
         st.markdown(
             f"Lo que más pesa: **{VARIABLES[strongest.variable].lower()}, {strongest.group}**. "
-            f"Si en eso fuera un cliente medio, su riesgo sería del {strongest.risk_without:.0%}."
+            "Si en eso fuera un cliente medio, "
+            f"su riesgo sería del {percent(strongest.risk_without)}."
         )
     st.caption(
         "Las barras son el modelo mismo, no una aproximación: el riesgo sale de sumarlas. "

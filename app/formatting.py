@@ -1,14 +1,8 @@
-"""Spanish number formats."""
+"""Amounts of money, written so that Streamlit does not take the $ for a formula."""
 
-
-def decimal(value: float, digits: int) -> str:
-    return f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
-
-
-def whole(value: float) -> str:
-    return decimal(value, 0)
+from churn.numbers import number
 
 
 def money(value: float) -> str:
     sign = "−" if round(value) < 0 else ""
-    return f"{sign}\\${whole(abs(value))}"
+    return f"{sign}\\${number(abs(value))}"

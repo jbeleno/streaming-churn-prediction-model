@@ -5,7 +5,7 @@ import json
 import pytest
 
 from churn.dataset import REPORT_DIR, ROOT, TRAIN_CSV, is_original
-from churn.report import _number, _percent
+from churn.numbers import number, percent
 from churn.scorecard import Scorecard
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -24,9 +24,9 @@ METRICS = json.loads((REPORT_DIR / "metricas.json").read_text(encoding="utf-8"))
 def test_the_readme_table_matches_the_evaluation(key, row):
     model = next(model for model in METRICS["models"] if model["key"] == key)
     figures = [
-        _number(model["auc"]["value"], 3),
-        _percent(model["accuracy"]),
-        _number(model["profit_per_1000"]["value"], 0),
+        number(model["auc"]["value"], 3),
+        percent(model["accuracy"], 1),
+        number(model["profit_per_1000"]["value"], 0),
     ]
     assert f"| {row} | {' | '.join(figures)} |" in README.replace("**", "")
 

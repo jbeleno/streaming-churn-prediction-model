@@ -9,6 +9,7 @@ from pathlib import Path
 from churn.charts import draw_all
 from churn.evaluation import AUC_MARGIN, Evaluation
 from churn.metrics import Interval
+from churn.numbers import number, percent
 from churn.scorecard import Scorecard
 
 
@@ -31,7 +32,7 @@ def _summary(evaluation: Evaluation) -> str:
 Página generada por `uv run churn reproduce`; no se edita a mano.
 
 El modelo que se sirve es **{chosen.label.lower()}**: AUC-ROC {_interval(chosen.auc, 3)}. \
-Se midió sobre {_count(evaluation.rows)} clientes, cada uno puntuado por un modelo que no lo vio. \
+Se midió sobre {number(evaluation.rows)} clientes, cada uno puntuado por un modelo que no lo vio. \
 Los corchetes son el intervalo del 95 % (bootstrap por cliente).
 
 **Los datos son simulados.** Estas cifras dicen lo bien que se recupera la regla con la que se \
@@ -41,9 +42,9 @@ generaron, no lo que pasaría con clientes reales (ver [la ficha](ficha-del-mode
 def _comparison(evaluation: Evaluation) -> str:
     rows = "\n".join(
         f"| {'**' + m.label + '**' if m.key == evaluation.chosen else m.label} "
-        f"| {_interval(m.auc, 4)} | {_number(m.auc_gap.value, 4)} | {_number(m.log_loss.value, 3)} "
-        f"| {_percent(m.accuracy)} | {_percent(m.precision)} | {_percent(m.recall)} "
-        f"| {_number(m.f1, 3)} | {_count(m.size_kb)} KB |"
+        f"| {_interval(m.auc, 4)} | {number(m.auc_gap.value, 4)} | {number(m.log_loss.value, 3)} "
+        f"| {percent(m.accuracy, 1)} | {percent(m.precision, 1)} | {percent(m.recall, 1)} "
+        f"| {number(m.f1, 3)} | {number(m.size_kb)} KB |"
         for m in evaluation.models
     )
     best = max(evaluation.models, key=lambda model: model.auc.value)
@@ -56,7 +57,7 @@ def _comparison(evaluation: Evaluation) -> str:
 |---|---|---|---|---|---|---|---|---|
 {rows}
 
-Se elige el modelo más simple que quede a menos de {_number(AUC_MARGIN, 3)} de AUC del mejor; ese \
+Se elige el modelo más simple que quede a menos de {number(AUC_MARGIN, 3)} de AUC del mejor; ese \
 margen es una decisión, no un resultado. El mejor es {best.label}; diferencia del elegido, \
 {_interval(gap, 4)}. Acierto, precisión, cobertura \
 y F1 usan el umbral 0,5. El peso es el del modelo guardado."""
@@ -64,14 +65,15 @@ y F1 usan el umbral 0,5. El peso es el del modelo guardado."""
 
 def _calibration(evaluation: Evaluation) -> str:
     rows = "\n".join(
-        f"| {_percent(found.predicted)} | {_percent(found.observed)} | {_count(found.customers)} |"
+        f"| {percent(found.predicted, 1)} | {percent(found.observed, 1)} "
+        f"| {number(found.customers)} |"
         for found in evaluation.calibration
     )
     error = evaluation.model(evaluation.chosen).calibration_error
     return f"""## Calibración
 
 ¿Se va el 30 % de los clientes a los que el modelo les da un 30 %? La distancia media entre lo \
-dicho y lo ocurrido es de {_number(100 * error, 1)} puntos.
+dicho y lo ocurrido es de {number(100 * error, 1)} puntos.
 
 ![Calibración](img/calibracion.svg)
 
@@ -87,13 +89,13 @@ def _money(evaluation: Evaluation) -> str:
     )
     return f"""## Cuánto se gana
 
-Ejemplo con una llamada que cuesta {_number(campaign.contact_cost, 0)}, un cliente que vale \
-{_number(campaign.customer_value, 0)} y {_percent(campaign.success_rate, 0)} de éxito al llamar. \
-Compensa llamar desde un riesgo del {_percent(campaign.threshold)}.
+Ejemplo con una llamada que cuesta {number(campaign.contact_cost, 0)}, un cliente que vale \
+{number(campaign.customer_value, 0)} y {percent(campaign.success_rate, 0)} de éxito al llamar. \
+Compensa llamar desde un riesgo del {percent(campaign.threshold, 1)}.
 
 | A quién se llama | Ganancia por cada 1.000 clientes |
 |---|---|
-| A todos | {_number(evaluation.call_everyone_per_1000, 0)} |
+| A todos | {number(evaluation.call_everyone_per_1000, 0)} |
 {rows}
 
 Las tres cifras del negocio son supuestos de ejemplo. El éxito se supone igual para todos, y eso \
@@ -102,14 +104,14 @@ solo lo confirma un experimento con un grupo al que no se llame."""
 
 def _other_rates(evaluation: Evaluation) -> str:
     rows = "\n".join(
-        f"| {_percent(found.churn_rate, 0)} | {_percent(found.called_corrected)} "
-        f"| {_percent(found.precision_corrected)} | {_number(found.profit_corrected, 0)} "
-        f"| {_number(found.profit_uncorrected, 0)} |"
+        f"| {percent(found.churn_rate, 0)} | {percent(found.called_corrected, 1)} "
+        f"| {percent(found.precision_corrected, 1)} | {number(found.profit_corrected, 0)} "
+        f"| {number(found.profit_uncorrected, 0)} |"
         for found in evaluation.rate_scenarios
     )
     return f"""## Si tu tasa de abandono es otra
 
-En estos datos se va el {_percent(evaluation.churn_rate)}; en un negocio real se va mucha menos \
+En estos datos se va el {percent(evaluation.churn_rate, 1)}; en un negocio real se va mucha menos \
 gente. Si no se le dice al modelo la tasa real (`--churn-rate`), avisa de más, y la campaña gana \
 menos o pierde dinero.
 
@@ -120,9 +122,9 @@ menos o pierde dinero.
 
 def _failures(evaluation: Evaluation) -> str:
     rows = "\n".join(
-        f"| {s.variable} | {s.group} | {_count(s.customers)} | {_percent(s.churn_rate)} "
-        f"| {_percent(s.predicted_rate)} | {_number(s.auc, 3)} | {_percent(s.missed)} "
-        f"| {_percent(s.false_alarms)} |"
+        f"| {s.variable} | {s.group} | {number(s.customers)} | {percent(s.churn_rate, 1)} "
+        f"| {percent(s.predicted_rate, 1)} | {number(s.auc, 3)} | {percent(s.missed, 1)} "
+        f"| {percent(s.false_alarms, 1)} |"
         for s in evaluation.segments
     )
     return f"""## Dónde falla
@@ -136,21 +138,8 @@ la parte de los que se quedaron y avisó.
 
 
 def _interval(interval: Interval, digits: int) -> str:
-    low, high = _number(interval.low, digits), _number(interval.high, digits)
-    return f"{_number(interval.value, digits)} [{low} a {high}]"
-
-
-def _number(value: float, digits: int) -> str:
-    text = f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
-    return text.replace("-", "−")
-
-
-def _count(value: float) -> str:
-    return _number(value, 0)
-
-
-def _percent(rate: float, digits: int = 1) -> str:
-    return f"{_number(100 * rate, digits)} %"
+    low, high = number(interval.low, digits), number(interval.high, digits)
+    return f"{number(interval.value, digits)} [{low} a {high}]"
 
 
 def _rounded(value: object) -> object:

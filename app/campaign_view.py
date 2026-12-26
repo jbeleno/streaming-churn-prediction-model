@@ -4,10 +4,11 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from formatting import money, whole
+from formatting import money
 
 from churn.campaign import Campaign, call_list
 from churn.explain import warning_signs
+from churn.numbers import number, percent
 from churn.schema import ID
 from churn.scorecard import Scorecard
 
@@ -54,17 +55,17 @@ def _show_decision(ranked: pd.DataFrame, called: pd.DataFrame, campaign: Campaig
         reason = (
             "Cada llamada cuesta más de lo que deja, aunque el cliente fuera a irse seguro."
             if campaign.threshold >= 1
-            else f"Una llamada solo se paga desde un riesgo del **{campaign.threshold:.0%}**, y "
-            "ningún cliente llega."
+            else f"Una llamada solo se paga desde un riesgo del **{percent(campaign.threshold)}**, "
+            "y ningún cliente llega."
         )
         st.markdown(f"{reason} Baja el coste, o sube el valor o el éxito de la llamada.")
         return
     everyone = ranked["expected_profit"].sum()
-    st.subheader(f"Llama a {whole(len(called))} de {whole(len(ranked))} clientes")
+    st.subheader(f"Llama a {number(len(called))} de {number(len(ranked))} clientes")
     st.markdown(
         f"Ganancia esperada: **{money(called['expected_profit'].sum())}**. "
         f"Llamando a todos sería {money(everyone)}. "
-        f"Compensa llamar desde un riesgo del {campaign.threshold:.0%}."
+        f"Compensa llamar desde un riesgo del {percent(campaign.threshold)}."
     )
     st.altair_chart(_profit_curve(ranked, len(called)), width="stretch")
 
@@ -86,7 +87,7 @@ def _profit_curve(ranked: pd.DataFrame, best: int) -> alt.LayerChart:
     peak = alt.Chart(curve.iloc[[best]])
     dot = peak.mark_point(size=110, filled=True, color="#c8553d", opacity=1).encode(x, y)
     label = peak.mark_text(dy=-16, fontSize=13, fontWeight="bold", color="#c8553d").encode(
-        x, y, text=alt.value(f"Para aquí: {whole(best)}")
+        x, y, text=alt.value(f"Para aquí: {number(best)}")
     )
     top = 1.2 * curve["profit"].max()
     bottom = min(0.0, 1.1 * curve["profit"].min())
@@ -114,7 +115,7 @@ def _show_list(called: pd.DataFrame) -> None:
         },
     )
     if len(view) > 200:
-        st.caption(f"Se ven los 200 primeros; el CSV lleva los {whole(len(view))}.")
+        st.caption(f"Se ven los 200 primeros; el CSV lleva los {number(len(view))}.")
     st.download_button(
         "Descargar la lista de llamadas",
         view.to_csv(index=False),

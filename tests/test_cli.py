@@ -23,7 +23,9 @@ def test_plan_writes_who_to_call_and_why(unlabelled, tmp_path, capsys):
     assert list(calls) == ["customer_id", "call", "churn_probability", "expected_profit", "reasons"]
     assert len(calls) == 300
     assert calls.loc[calls["call"], "reasons"].notna().all()
-    assert f"Llama a {calls['call'].sum()} de 300" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert f"Llama a {calls['call'].sum()} de 300" in said
+    assert "(riesgo de más del 41,7 %)" in said
 
 
 def test_explain_prints_the_reasons_of_one_customer(unlabelled, capsys):
