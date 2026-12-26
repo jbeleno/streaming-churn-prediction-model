@@ -55,6 +55,13 @@ def test_the_file_keeps_the_model_exact(tmp_path, customers):
     )
 
 
+def test_the_risks_add_up_to_the_customers_who_left(customers):
+    model = ScorecardClassifier().fit(customers[list(FEATURES)], customers[TARGET])
+
+    risk = model.predict_proba(customers)[:, 1]
+    assert risk.mean() == pytest.approx(customers[TARGET].mean(), abs=0.001)
+
+
 def test_a_file_with_missing_weights_is_rejected(tmp_path):
     path = tmp_path / "scorecard.json"
     TINY.save(path)

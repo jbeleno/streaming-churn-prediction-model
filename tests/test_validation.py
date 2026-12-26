@@ -6,7 +6,7 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from churn.candidates import Candidate
 from churn.estimators import RedFlagRule
 from churn.schema import FEATURES, TARGET
-from churn.validation import out_of_fold
+from churn.validation import out_of_fold, tune
 
 
 class Memoriser(ClassifierMixin, BaseEstimator):
@@ -29,6 +29,29 @@ def test_no_customer_is_scored_by_a_model_that_saw_them(random):
     found = out_of_fold(Candidate("cheat", "Cheat", Memoriser()), table, churned)
 
     assert (found.probability == 0.5).all()
+
+
+class Boaster(ClassifierMixin, BaseEstimator):
+    """Always says the same class, with more or less certainty."""
+
+    def __init__(self, certainty=0.5):
+        self.certainty = certainty
+
+    def fit(self, table, churned):
+        self.classes_ = np.array([0, 1])
+        return self
+
+    def predict_proba(self, table):
+        return np.full((len(table), 2), [1 - self.certainty, self.certainty])
+
+
+def test_tuning_prefers_the_honest_risk_among_equally_right_models():
+    churned = pd.Series([1, 1, 1, 0] * 50)
+    boaster = Candidate("boaster", "Boaster", Boaster(), {"certainty": [0.99, 0.75, 0.55]})
+
+    _, settings = tune(boaster, pd.DataFrame({"row": churned.index}), churned)
+
+    assert settings == {"certainty": 0.75}
 
 
 def test_the_rule_learns_one_rate_per_number_of_flags(customers):
