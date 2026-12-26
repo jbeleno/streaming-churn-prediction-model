@@ -1,109 +1,93 @@
-# Streaming Churn Prediction
+# Streaming Churn
 
 [![CI](https://github.com/jbeleno/streaming-churn-prediction-model/actions/workflows/ci.yml/badge.svg)](https://github.com/jbeleno/streaming-churn-prediction-model/actions/workflows/ci.yml)
 
-Clasificador que predice el **abandono de suscripción** en un servicio de streaming, entrenado con 125.000 usuarios y 18 variables. Compara Random Forest, XGBoost y regresión logística; el mejor, XGBoost, logra **AUC-ROC 0,9415** y **F1 0,850** en validación.
+¿Qué clientes de un servicio de música están por cancelar, por qué, y a cuáles compensa llamar? Este proyecto lo responde con un modelo que cabe en una tabla de 22 números, y una demo donde pones tus costes y sale la lista de llamadas.
 
-> Submission para la [competición de Kaggle "Streaming Subscription Churn Model"](https://www.kaggle.com/competitions/streaming-subscription-churn-model/team).
+![El modelo entero](docs/img/tabla-de-puntos.svg)
 
-## Resultados
+## Probarlo
 
-| Modelo | AUC-ROC | Accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| **XGBoost** | **0,9415** | **0,8477** | **0,8583** | **0,8424** | **0,8503** |
-| Random Forest | 0,9379 | 0,8482 | 0,8443 | 0,8637 | 0,8539 |
-| Regresión logística | 0,8934 | 0,8046 | 0,8098 | 0,8094 | 0,8096 |
-
-Cómo se mide: de las 125.000 filas de `train.csv` se aparta un 20 % (25.000, estratificado, `random_state=42`) que no interviene en el entrenamiento. Los hiperparámetros se eligen por AUC-ROC con validación cruzada estratificada de 5 particiones sobre el 80 % restante. Accuracy, precision, recall y F1 usan el umbral 0,5. `test.csv` no tiene etiquetas, así que no produce métricas. Las cifras pueden variar en los últimos decimales según la plataforma y las versiones de las librerías (las usadas están en `uv.lock`).
-
-### Lo que dicen los datos
-
-- **Plan**: abandona el 79,4 % en Free, el 57,4 % en Student y el 34-35 % en Premium y Family.
-- **Consultas a soporte**: 28,9 % de abandono con pocas, 50,9 % con un nivel medio y 74,3 % con muchas.
-- **Pausas**: con 3 o 4 pausas previas abandona cerca del 65 %; con 2 o menos, el 42-43 %.
-- **Uso**: quien abandona escucha 20,8 horas semanales de media; quien se queda, 29,5.
-
-Variables con más peso en el Random Forest: horas semanales, consultas a soporte, tipo de suscripción, tasa de salto, edad y pausas.
-
-## Instalación
-
-Requisitos: [uv](https://docs.astral.sh/uv/) (instala Python si no lo tienes; 3.12 o superior). En macOS, XGBoost necesita OpenMP: `brew install libomp`.
+Necesitas [uv](https://docs.astral.sh/uv/) (instala Python si hace falta). El modelo ya viene entrenado.
 
 ```bash
 git clone https://github.com/jbeleno/streaming-churn-prediction-model.git
 cd streaming-churn-prediction-model
-uv sync
-uv run pytest
+uv run churn demo
 ```
 
-## Entrenar
+## Qué tan bueno es
+
+| Modelo | AUC-ROC | Acierto | Ganancia por 1.000 clientes* |
+|---|---|---|---|
+| Decir siempre lo mismo | 0,500 | 51,3 % | 1.161 |
+| Contar tres señales a mano | 0,793 | 74,9 % | 2.174 |
+| **Tabla de puntos (la que se usa)** | **0,941** | **84,7 %** | **2.759** |
+| XGBoost | 0,942 | 84,7 % | 2.767 |
+
+\* Con una llamada de $5, un cliente de $60 y un 20 % de éxito al llamar.
+
+Tres cosas que hay que saber antes de fiarse:
+
+1. **Los datos son simulados.** Las variables no guardan relación entre sí y el abandono cambia de golpe en números redondos (5, 10 y 40 horas a la semana). El 0,941 es real, pero mide lo bien que se encuentra la regla de un simulador, no lo que pasaría con clientes de verdad. Las pruebas están en [la ficha del modelo](docs/ficha-del-modelo.md).
+2. **XGBoost gana por una milésima** y la diferencia no es azar. Se usa la tabla porque esa milésima son $8 por cada 1.000 clientes, y a cambio cada decisión se puede leer.
+3. **El modelo dice quién se va, no a quién convence una llamada.** Eso solo lo dice un experimento.
+
+Cada cifra sale de puntuar a 125.000 clientes con modelos que no los vieron (validación cruzada anidada). Con sus intervalos, la calibración y los fallos por grupo, en [la evaluación](docs/evaluacion.md).
+
+## Usarlo desde la terminal
 
 ```bash
-uv run python -m src.train --quick --n-iter 3     # prueba con 5.000 filas, menos de 1 minuto
-uv run python -m src.train --n-jobs 2             # completo, unos 30 minutos con 2 procesos (medido en un Mac ARM de 10 núcleos); casi todo es Random Forest, y su modelo ocupa unos 900 MB
+# A quién llamar: escribe calls.csv, de más a menos ganancia esperada y con sus motivos
+uv run churn plan --input data/test.csv --cost 5 --value 60 --success 0.2
+
+# Si en tu negocio se va el 5 % y no la mitad, díselo: cambia el riesgo de todos
+uv run churn plan --input data/test.csv --churn-rate 0.05
+
+# Por qué un cliente tiene ese riesgo
+uv run churn explain --input data/test.csv --customer 200001
 ```
 
-Deja en `artifacts/` un `<modelo>.joblib` por modelo (preprocesado incluido) y `metrics.json`. Opciones: `--models rf xgboost logreg`, `--n-iter`, `--n-jobs` (1 por defecto; más procesos gastan más memoria), `--output`, `--train-csv`.
-
-## Predecir
-
-```bash
-uv run python -m src.predict --model artifacts/xgboost.joblib --input test.csv --output predictions.csv
-```
-
-Escribe `prediction` (0/1) y `churn_probability` por fila, en el orden de la entrada. El CSV necesita las columnas de `train.csv` (`churned` puede faltar).
+El CSV necesita las ocho columnas de la tabla: `weekly_hours`, `subscription_type`, `customer_service_inquiries`, `age`, `song_skip_rate`, `num_subscription_pauses`, `notifications_clicked` y `weekly_unique_songs`. Las demás se ignoran. Si falta algo o hay valores imposibles, dice todo lo que está mal de una vez.
 
 Desde Python:
 
 ```python
-import joblib
 import pandas as pd
 
-from src.preprocessing import add_tenure_features
+from churn.dataset import SCORECARD_JSON
+from churn.scorecard import Scorecard
 
-pipeline = joblib.load("artifacts/xgboost.joblib")
-users = add_tenure_features(pd.read_csv("test.csv"))
-probabilities = pipeline.predict_proba(users)[:, 1]
+scorecard = Scorecard.load(SCORECARD_JSON)
+risk = scorecard.probability(pd.read_csv("data/test.csv"))
 ```
 
-Carga solo modelos que hayas entrenado tú: un `.joblib` ejecuta código al abrirse.
-
-## Problemas típicos
-
-- **`Library not loaded: libomp.dylib`**: `brew install libomp`.
-- **El entrenamiento completo tarda demasiado**: usa `--models xgboost logreg`; el Random Forest es el lento.
-- **Se queda sin memoria**: baja `--n-jobs` a 1.
-
-## Datos
-
-`train.csv` (125.000 filas) y `test.csv` (75.000, sin etiqueta). El target es `churned`; `customer_id` no se usa.
-
-- **Numéricas**: edad, horas semanales, duración media de sesión, tasa de salto, canciones y canciones únicas por semana, pausas, artistas favoritos, amigos, listas creadas y compartidas, notificaciones abiertas y antigüedad (derivada de `signup_date`, que viene como días negativos desde el alta).
-- **Categóricas**: estado, tipo de suscripción, plan de pago, método de pago y nivel de consultas a soporte.
-
-## Notebook
-
-`modelochurd.ipynb` es el análisis exploratorio original, con sus gráficas y resultados guardados (AUC-ROC 0,9347 con Random Forest). Usa otra codificación de variables y versiones anteriores de las librerías, por eso sus cifras no coinciden con las de arriba. En esas salidas guardadas, la búsqueda de Random Forest y XGBoost puntuaba `nan` en todos los candidatos, así que no llegó a elegir hiperparámetros (de ahí el 0,873 de XGBoost). El código del notebook ya está corregido; las salidas no se han regenerado.
+## Repetir el experimento
 
 ```bash
-uv run --group notebook jupyter lab modelochurd.ipynb
+uv run churn reproduce                # entrena, compara, elige y escribe models/ y docs/
+uv run churn reproduce --sample 4000  # lo mismo con 4.000 clientes, para probar
 ```
 
-## Estructura
+El completo tarda unos 7 minutos en un Mac ARM de 10 núcleos y vuelve a escribir los mismos ficheros. Casi todo el tiempo es de Random Forest y XGBoost; la tabla de puntos se entrena en 2 segundos. En macOS, XGBoost necesita `brew install libomp`; la demo no.
 
+Para entrenar con tus datos: `--train-csv clientes.csv`, con las columnas de `data/train.csv`.
+
+## Por dentro
+
+[Arquitectura](docs/arquitectura.md) · [Ficha del modelo](docs/ficha-del-modelo.md) · [Evaluación](docs/evaluacion.md)
+
+```bash
+uv run pytest      # pruebas
+uv run mypy        # tipos
+uv run ruff check  # estilo
 ```
-src/
-  config.py          columnas, rutas e hiperparámetros
-  preprocessing.py   antigüedad, escalado y one-hot
-  train.py           búsqueda de hiperparámetros y artefactos
-  predict.py         inferencia
-  eval.py            métricas
-tests/               preprocesado y ciclo entrenar + predecir
-```
+
+`notebooks/analisis_exploratorio.ipynb` es el cuaderno con el que empezó el proyecto, con sus salidas originales. Sus cifras (AUC 0,9347 con Random Forest) no son las de aquí: usa otra codificación, y su búsqueda de ajustes puntuaba `nan` en todos los candidatos, así que no llegó a elegir ninguno. El código está corregido; las salidas, no regeneradas. Se abre con `uv run --group notebook jupyter lab notebooks`.
 
 ## Licencia
 
-[MIT](./LICENSE).
+[MIT](LICENSE) para el código. Los datos son de una [competición de Kaggle](https://www.kaggle.com/competitions/streaming-subscription-churn-model) y siguen sus condiciones.
 
 ## Autor
 
