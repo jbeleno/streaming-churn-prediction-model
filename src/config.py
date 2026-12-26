@@ -63,7 +63,7 @@ TEST_SIZE: float = 0.2
 CV_SPLITS: int = 5
 
 # --- Hyperparameter grids ----------------------------------------------------
-# Kept identical to the original notebook for direct comparability.
+# Same search space as the original notebook, for direct comparability.
 
 RF_PARAM_GRID: dict[str, list] = {
     "model__n_estimators": [100, 300, 500],
@@ -78,8 +78,8 @@ XGB_PARAM_GRID: dict[str, list] = {
 }
 
 LOGREG_PARAM_GRID: dict[str, list] = {
-    "model__C": [0.01, 0.1, 1.0, 10.0],
-    "model__penalty": ["l2"],
+    # alpha is the inverse of the old C: these are C = 0.01, 0.1, 1 and 10
+    "model__alpha": [100.0, 10.0, 1.0, 0.1],
     "model__solver": ["liblinear", "lbfgs"],
 }
 

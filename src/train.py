@@ -41,8 +41,8 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import make_scorer, roc_auc_score
 from sklearn.model_selection import (
     GridSearchCV,
@@ -128,12 +128,12 @@ def _make_search(model_key: str, n_iter: int, quick: bool, n_jobs: int):
 
     if model_key == "logreg":
         pipeline = make_pipeline(
-            LogisticRegression(random_state=RANDOM_STATE, max_iter=1000, n_jobs=1)
+            LogisticRegression(random_state=RANDOM_STATE, max_iter=1000)
         )
         if quick:
             return GridSearchCV(
                 pipeline,
-                param_grid={"model__C": [1.0], "model__penalty": ["l2"], "model__solver": ["lbfgs"]},
+                param_grid={"model__alpha": [1.0], "model__solver": ["lbfgs"]},
                 scoring=scorer,
                 cv=cv,
                 n_jobs=n_jobs,
@@ -195,7 +195,7 @@ def main() -> None:
         "--n-jobs",
         type=int,
         default=_default_n_jobs(),
-        help="Parallel workers for CV search (default: half of physical cores)",
+        help="Parallel workers for CV search (default: 1)",
     )
     parser.add_argument(
         "--output",
