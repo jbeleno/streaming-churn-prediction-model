@@ -1,0 +1,121 @@
+{
+  "origin": {
+    "data_sha256": "7e42a360049dff3f4679985f58c48760721939339a3eb544003b1397162ab135",
+    "rows": 125000,
+    "settings": {
+      "min_gain": 0.0001
+    },
+    "scikit_learn": "1.10.0"
+  },
+  "churn_rate": 0.513392,
+  "intercept": 0.2627,
+  "variables": [
+    {
+      "name": "weekly_hours",
+      "edges": [
+        4.9974,
+        9.9953,
+        39.9742
+      ],
+      "weights": [
+        4.3686,
+        2.0583,
+        -0.2264,
+        -2.5198
+      ]
+    },
+    {
+      "name": "subscription_type",
+      "groups": [
+        [
+          "Premium",
+          "Family"
+        ],
+        [
+          "Student"
+        ],
+        [
+          "Free"
+        ]
+      ],
+      "weights": [
+        -1.7083,
+        0.5467,
+        2.8632
+      ]
+    },
+    {
+      "name": "customer_service_inquiries",
+      "groups": [
+        [
+          "Low"
+        ],
+        [
+          "Medium"
+        ],
+        [
+          "High"
+        ]
+      ],
+      "weights": [
+        -2.2636,
+        -0.0061,
+        2.2855
+      ]
+    },
+    {
+      "name": "age",
+      "edges": [
+        24.5,
+        34.5,
+        60.5
+      ],
+      "weights": [
+        1.123,
+        -0.0084,
+        -1.1406,
+        1.1496
+      ]
+    },
+    {
+      "name": "song_skip_rate",
+      "edges": [
+        0.6999
+      ],
+      "weights": [
+        -0.6908,
+        1.5976
+      ]
+    },
+    {
+      "name": "num_subscription_pauses",
+      "edges": [
+        2.5
+      ],
+      "weights": [
+        -0.9014,
+        1.366
+      ]
+    },
+    {
+      "name": "notifications_clicked",
+      "edges": [
+        4.5
+      ],
+      "weights": [
+        1.3616,
+        -0.1524
+      ]
+    },
+    {
+      "name": "weekly_unique_songs",
+      "edges": [
+        101.5
+      ],
+      "weights": [
+        -0.147,
+        0.0738
+      ]
+    }
+  ]
+}

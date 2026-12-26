@@ -1,34 +1,20 @@
-# Artifacts
-artifacts/
-*.joblib
-*.pkl
-predictions.csv
-metrics.json
+# Outputs
+calls.csv
+llamadas.csv
 
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
 *.egg-info/
+.venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
-htmlcov/
-
-# Jupyter
 .ipynb_checkpoints/
 
-# Virtualenvs
-venv/
-env/
-.venv/
-
-# IDE
+# Editors and OS
 .vscode/
 .idea/
 *.swp
-
-# OS
 .DS_Store
-Thumbs.db
