@@ -35,7 +35,7 @@ def read_upload(file: IO[bytes], scorecard: Scorecard) -> pd.DataFrame:
 
 def choose_customers(scorecard: Scorecard) -> pd.DataFrame | None:
     """Return the customers to score, or ``None`` when the uploaded file is not valid."""
-    with st.expander("Usar mis propios clientes"):
+    with st.popover("Usar mis propios clientes", icon=":material/upload:"):
         st.markdown(
             "Sube un CSV con una fila por cliente y estas columnas (las demás se ignoran). "
             "Se procesa en este ordenador y no se guarda."

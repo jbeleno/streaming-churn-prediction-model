@@ -22,7 +22,8 @@ def demo() -> AppTest:
 
 
 def test_the_first_screen_already_has_an_answer(demo):
-    assert "Llama a " in demo.subheader[0].value
+    # In the first column, which is what a phone shows on top.
+    assert "Llama a " in demo.tabs[0].columns[0].subheader[0].value
     assert len(demo.dataframe[0].value) == 200
 
 

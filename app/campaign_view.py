@@ -15,30 +15,31 @@ from churn.scorecard import Scorecard
 
 def show_campaign(table: pd.DataFrame, scorecard: Scorecard) -> float:
     """Draw the tab and return the churn rate chosen, which the other tab needs."""
-    campaign, churn_rate = _ask(scorecard)
+    # The answer goes first so that a phone shows it before the figures it depends on.
+    answer, figures = st.columns([5, 2], gap="large")
+    with figures:
+        campaign, churn_rate = _ask(scorecard)
     ranked = call_list(table, scorecard, campaign, churn_rate)
     ranked["reasons"] = warning_signs(ranked, scorecard)
     called = ranked[ranked["call"]]
 
-    _show_decision(ranked, called, campaign)
+    with answer.container(key="answer"):
+        _show_decision(ranked, called, campaign)
     if not called.empty:
         _show_list(called)
     return churn_rate
 
 
 def _ask(scorecard: Scorecard) -> tuple[Campaign, float]:
-    first, second = st.columns(2)
     defaults = Campaign()
-    cost = first.number_input(
-        "Cuesta cada llamada ($)", 0.5, 1000.0, defaults.contact_cost, 0.5, "%g"
-    )
-    value = second.number_input(
+    cost = st.number_input("Cuesta cada llamada ($)", 0.5, 1000.0, defaults.contact_cost, 0.5, "%g")
+    value = st.number_input(
         "Deja un cliente que se queda ($)", 1.0, 100_000.0, defaults.customer_value, 5.0, "%g"
     )
-    success = first.slider(
+    success = st.slider(
         "De 100 que se iban, se quedan si llamas", 1, 100, round(100 * defaults.success_rate)
     )
-    rate = second.slider(
+    rate = st.slider(
         "De 100 clientes tuyos, se van",
         1,
         99,
@@ -64,7 +65,7 @@ def _show_decision(ranked: pd.DataFrame, called: pd.DataFrame, campaign: Campaig
     st.subheader(f"Llama a {number(len(called))} de {number(len(ranked))} clientes")
     st.markdown(
         f"Ganancia esperada: **{money(called['expected_profit'].sum())}**. "
-        f"Llamando a todos sería {money(everyone)}. "
+        f"Llamando a todos, {money(everyone)}. "
         f"Compensa llamar desde un riesgo del {percent(campaign.threshold)}."
     )
     st.altair_chart(_profit_curve(ranked, len(called)), width="stretch")
@@ -81,7 +82,7 @@ def _profit_curve(ranked: pd.DataFrame, best: int) -> alt.LayerChart:
     # Large tables draw the same line with a few hundred points.
     shown = curve.iloc[np.unique(np.linspace(0, len(ranked), 300, dtype=int))]
     spanish = alt.Axis(labelExpr="replace(format(datum.value, ',.0f'), /,/g, '.')", grid=False)
-    x = alt.X("calls:Q", title="Clientes llamados, de más a menos riesgo", axis=spanish)
+    x = alt.X("calls:Q", title="Llamadas, de más a menos riesgo", axis=spanish)
     y = alt.Y("profit:Q", title="Ganancia esperada ($)", axis=spanish)
     line = alt.Chart(shown).mark_line(strokeWidth=2.5, color="#1f7a82").encode(x, y)
     peak = alt.Chart(curve.iloc[[best]])
@@ -92,7 +93,8 @@ def _profit_curve(ranked: pd.DataFrame, best: int) -> alt.LayerChart:
     top = 1.2 * curve["profit"].max()
     bottom = min(0.0, 1.1 * curve["profit"].min())
     domain = alt.Scale(domain=[bottom, top], nice=False)
-    return alt.layer(line, dot, label).encode(alt.Y(scale=domain)).properties(height=240)
+    chart = alt.layer(line, dot, label).encode(alt.Y(scale=domain))
+    return chart.properties(height=260, background="transparent")
 
 
 def _show_list(called: pd.DataFrame) -> None:
@@ -101,17 +103,15 @@ def _show_list(called: pd.DataFrame) -> None:
         **{ID: view[ID].astype(str)}, churn_probability=100 * view["churn_probability"]
     )
     st.dataframe(
-        shown,
+        shown.style.format({"expected_profit": lambda profit: f"${number(profit, 2)}"}),
         hide_index=True,
         column_config={
             ID: st.column_config.Column("Cliente", width="small"),
             "churn_probability": st.column_config.ProgressColumn(
                 "Riesgo", format="%.0f %%", min_value=0, max_value=100, width="small"
             ),
-            "expected_profit": st.column_config.NumberColumn(
-                "Ganancia", format="$ %.2f", width="small"
-            ),
-            "reasons": st.column_config.TextColumn("Por qué", width="large"),
+            "expected_profit": st.column_config.Column("Ganancia", width="small"),
+            "reasons": st.column_config.TextColumn("Por qué", width=560),
         },
     )
     if len(view) > 200:

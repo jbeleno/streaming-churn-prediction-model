@@ -1,0 +1,39 @@
+/* Streamlit leaves a blank band on top that pushes the answer off a phone screen. */
+.stMainBlockContainer {
+  max-width: 1180px;
+  padding-top: 3.5rem;
+}
+
+.st-key-answer {
+  padding: 1.5rem 1.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, #1f7a82 9%, transparent);
+}
+
+.st-key-answer h3 {
+  padding-top: 0;
+  font-size: 2.1rem;
+}
+
+/* Streamlit's own greys and its white on the light accent of the dark theme are hard to read. */
+[data-testid="stCaptionContainer"] {
+  opacity: 0.8;
+}
+
+[data-testid="stBaseButton-primary"] {
+  color: light-dark(#ffffff, #14191c);
+}
+
+@media (max-width: 640px) {
+  .stHorizontalBlock {
+    gap: 1.25rem;
+  }
+
+  .st-key-answer {
+    padding: 1rem 1rem 0.5rem;
+  }
+
+  .st-key-answer h3 {
+    font-size: 1.6rem;
+  }
+}

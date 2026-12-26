@@ -33,8 +33,10 @@ def show_trust() -> None:
         "- **No sabe a quién convence una llamada.** Supone el mismo éxito con todos. "
         "Para saberlo, deja sin llamar a una parte al azar y compara.\n"
     )
-    for name, caption in (
-        ("calibracion.svg", "Riesgo que dice el modelo y clientes que se fueron"),
-        ("tabla-de-puntos.svg", "El modelo entero: esto es todo lo que hace"),
+    whole, calibration = st.columns([3, 2], gap="large")
+    for column, title, name in (
+        (whole, "El modelo entero", "tabla-de-puntos.svg"),
+        (calibration, "Lo que dice y lo que pasó", "calibracion.svg"),
     ):
-        st.image(str(REPORT_DIR / "img" / name), caption=caption)
+        column.subheader(title)
+        column.image(str(REPORT_DIR / "img" / name), width="stretch")

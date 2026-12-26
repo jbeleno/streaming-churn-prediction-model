@@ -2,7 +2,7 @@
 
 ¿Qué clientes de un servicio de música están por cancelar, por qué, y a cuáles compensa llamar? Este proyecto lo responde con un modelo que cabe en una tabla de 22 números, y una demo donde pones tus costes y sale la lista de llamadas.
 
-![El modelo entero](docs/img/tabla-de-puntos.svg)
+![La demo: llama a 579 de 1.000 clientes y ganas $2.646](docs/img/demo.png)
 
 ## Probarlo
 
@@ -24,6 +24,10 @@ uv run churn demo
 | XGBoost | 0,942 | 84,7 % | 2.767 |
 
 \* Con una llamada de $5, un cliente de $60 y un 20 % de éxito al llamar.
+
+Este es el modelo entero:
+
+![Puntos que suma o resta cada respuesta](docs/img/tabla-de-puntos.svg)
 
 Tres cosas que hay que saber antes de fiarse:
 
