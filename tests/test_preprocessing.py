@@ -124,3 +124,11 @@ def test_make_pipeline_wraps_estimator(sample_df):
 
     assert len(preds) == 3
     assert set(preds).issubset({0, 1})
+
+
+def test_day_offsets_become_tenure_days(sample_df):
+    sample_df["signup_date"] = [-1606, -2897, -1]
+
+    out = add_tenure_features(sample_df)
+
+    assert out[TENURE_DAYS_COL].tolist() == [1606, 2897, 1]

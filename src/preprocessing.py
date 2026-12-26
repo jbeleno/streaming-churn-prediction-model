@@ -2,7 +2,7 @@
 
 The pipeline:
 1. Engineers tenure features (`customer_tenure_days`, `customer_tenure_years`)
-   from `signup_date` against a fixed BASE_DATE.
+   from `signup_date` (a day offset, or a date against a fixed BASE_DATE).
 2. Drops the raw `signup_date` column.
 3. Applies a ColumnTransformer that:
    - Standard-scales numerical columns.
@@ -37,13 +37,17 @@ from src.config import (
 def add_tenure_features(df: pd.DataFrame, base_date: str = BASE_DATE) -> pd.DataFrame:
     """Add ``customer_tenure_days`` and ``customer_tenure_years`` columns.
 
+    ``signup_date`` is either a negative day offset (as in the dataset, where -30
+    means signed up 30 days ago) or a calendar date measured against ``base_date``.
     Drops ``signup_date`` after computing the derived features.
     """
     df = df.copy()
-    base = pd.to_datetime(base_date)
-    signup = pd.to_datetime(df[SIGNUP_DATE_COL])
+    signup = df[SIGNUP_DATE_COL]
 
-    df[TENURE_DAYS_COL] = (base - signup).dt.days
+    if pd.api.types.is_numeric_dtype(signup):
+        df[TENURE_DAYS_COL] = -signup
+    else:
+        df[TENURE_DAYS_COL] = (pd.to_datetime(base_date) - pd.to_datetime(signup)).dt.days
     df[TENURE_YEARS_COL] = df[TENURE_DAYS_COL] / 365.0
 
     return df.drop(columns=[SIGNUP_DATE_COL])
