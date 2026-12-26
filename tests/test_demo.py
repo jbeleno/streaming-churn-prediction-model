@@ -47,6 +47,19 @@ def test_an_expensive_call_leaves_nobody_to_call(demo):
     assert demo.subheader[0].value == "Con estas cifras no compensa llamar a nadie"
 
 
+def test_a_file_that_cannot_be_used_says_what_to_do_next(monkeypatch):
+    file = io.BytesIO(b"customer_id,age\n1,30\n")
+    file.name = "clientes.csv"
+    monkeypatch.setattr("streamlit.file_uploader", lambda *_, **__: file)
+    app = AppTest.from_file(str(ROOT / "app" / "main.py"), default_timeout=30).run()
+
+    # Under the heading, not squeezed into its column.
+    assert not any(column.error for column in app.columns)
+    assert "weekly_hours" in app.error[0].value
+    assert "súbelo otra vez" in app.error[0].value
+    assert not app.tabs
+
+
 def test_the_churn_rate_reaches_the_customer_tab(demo):
     before = demo.subheader[1].value
     demo.selectbox[0].set_value(demo.selectbox[0].options[500]).run()

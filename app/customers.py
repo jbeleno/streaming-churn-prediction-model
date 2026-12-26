@@ -4,6 +4,7 @@ from typing import IO
 
 import pandas as pd
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 from churn.dataset import SCORECARD_JSON, TEST_CSV
 from churn.reading import read_customers
@@ -33,9 +34,9 @@ def read_upload(file: IO[bytes], scorecard: Scorecard) -> pd.DataFrame:
     return table
 
 
-def choose_customers(scorecard: Scorecard) -> pd.DataFrame | None:
+def choose_customers(scorecard: Scorecard, place: DeltaGenerator) -> pd.DataFrame | None:
     """Return the customers to score, or ``None`` when the uploaded file is not valid."""
-    with st.popover("Usar mis propios clientes", icon=":material/upload:"):
+    with place.popover("Usar mis propios clientes", icon=":material/upload:"):
         st.markdown(
             "Sube un CSV con una fila por cliente y estas columnas (las demás se ignoran). "
             "Se procesa en este ordenador y no se guarda."
@@ -55,5 +56,8 @@ def choose_customers(scorecard: Scorecard) -> pd.DataFrame | None:
         return read_upload(file, scorecard)
     except SchemaError as error:
         problems = "\n".join(f"- {problem}" for problem in error.problems)
-        st.error(f"No se puede usar **{file.name}**:\n{problems}")
+        st.error(
+            f"No se puede usar **{file.name}**:\n{problems}\n\n"
+            "Corrígelo y súbelo otra vez, o quítalo para volver a los clientes de ejemplo."
+        )
         return None

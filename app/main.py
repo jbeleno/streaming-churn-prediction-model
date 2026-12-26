@@ -20,8 +20,7 @@ heading.markdown(
 )
 
 scorecard = load_scorecard()
-with source:
-    table = choose_customers(scorecard)
+table = choose_customers(scorecard, source)
 if table is not None:
     calls, person, trust = st.tabs(["Lista de llamadas", "Un cliente", "¿Me puedo fiar?"])
     with calls:
