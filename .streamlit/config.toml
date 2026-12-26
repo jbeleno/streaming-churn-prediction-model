@@ -21,6 +21,10 @@ toolbarMode = "minimal"
 
 [server]
 address = "localhost"
+showEmailPrompt = false
 
 [browser]
 gatherUsageStats = false
+
+[logger]
+hideWelcomeMessage = true

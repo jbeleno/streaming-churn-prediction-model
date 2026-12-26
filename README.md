@@ -67,7 +67,7 @@ uv run churn reproduce                # entrena, compara, elige y escribe models
 uv run churn reproduce --sample 4000  # lo mismo con 4.000 clientes, para probar
 ```
 
-El completo tarda unos 7 minutos en un Mac ARM de 10 núcleos y vuelve a escribir los mismos ficheros. Casi todo el tiempo es de Random Forest y XGBoost; la tabla de puntos se entrena en 2 segundos. En macOS, XGBoost necesita `brew install libomp`; la demo no.
+El completo tarda unos 4 minutos en un Mac ARM de 10 núcleos y vuelve a escribir los mismos ficheros. Casi todo el tiempo es de Random Forest y XGBoost; la tabla de puntos se entrena en 2 segundos. En macOS, XGBoost necesita `brew install libomp`; la demo no.
 
 Para entrenar con tus datos: `--train-csv clientes.csv`, con las columnas de `data/train.csv`.
 

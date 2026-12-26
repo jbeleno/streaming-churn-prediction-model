@@ -89,6 +89,7 @@ def demo(options: argparse.Namespace) -> int:
     from streamlit.web import cli
 
     page = ROOT / "app" / "main.py"
+    print(f"Demo en http://localhost:{options.port} (Ctrl+C para cerrarla)", flush=True)
     # In this same process: closing the command has to free the port.
     cli.main(["run", str(page), f"--server.port={options.port}"], prog_name="churn demo")
     return 0
