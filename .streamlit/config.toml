@@ -1,0 +1,23 @@
+[theme]
+primaryColor = "#1f7a82"
+baseRadius = "small"
+headingFont = "Avenir Next, Segoe UI Variable Display, Segoe UI, sans-serif"
+headingFontSizes = ["2.1rem", "1.6rem", "1.4rem"]
+font = "Avenir Next, Segoe UI Variable Text, Segoe UI, sans-serif"
+
+[theme.light]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef3f3"
+textColor = "#1f2933"
+
+[theme.dark]
+primaryColor = "#5bb8bf"
+backgroundColor = "#14191c"
+secondaryBackgroundColor = "#1f272b"
+textColor = "#e8edee"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
