@@ -49,3 +49,10 @@ def test_honest_probabilities_are_calibrated_and_inflated_ones_are_not(scored):
 
     assert honest < 0.03
     assert inflated > 0.1
+
+
+def test_calibration_goes_from_the_lowest_risk_to_the_highest(scored):
+    predicted = [found.predicted for found in calibration(*scored)]
+
+    assert predicted == sorted(predicted)
+    assert predicted[0] < 0.1 < 0.9 < predicted[-1]
